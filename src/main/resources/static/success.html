@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Success</title>
+</head>
+<body>
+<h1>Welcome</h1>
+<p id="info">Checking your session...</p>
+
+<script>
+    async function load() {
+        const token = localStorage.getItem("jwt");
+        if (!token) {
+            document.getElementById("info").textContent = "No token found. Please log in.";
+            setTimeout(() => window.location.href = "/login.html", 1500);
+            return;
+        }
+
+        const res = await fetch("/api/auth/me", {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        if (res.ok) {
+            const text = await res.text();
+            document.getElementById("info").textContent = text;
+        } else if (res.status === 401 || res.status === 403) {
+            document.getElementById("info").textContent = "Session invalid. Please log in again.";
+            localStorage.removeItem("jwt");
+            setTimeout(() => window.location.href = "/login.html", 1500);
+        } else {
+            document.getElementById("info").textContent = "Error: " + res.status;
+        }
+    }
+
+    load();
+</script>
+
+</body>
+</html>
